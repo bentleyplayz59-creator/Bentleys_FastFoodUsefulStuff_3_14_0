@@ -3,10 +3,11 @@ name: Build Bentley's Fast Food & Useful Stuff (complete mod)
 on:
   push:
     branches: [ main, master ]
+    tags: [ "v*" ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   # Folder in this repository that holds Content/, Code/ and Kiosk/ (the player-install folder).
@@ -71,3 +72,14 @@ jobs:
       # Placed last so a problem here can never block the complete-mod artifact above.
       - name: Upload release artifacts (kiosk part only)
         uses: Pathoschild/SMAPI-ModBuildWorkflow/upload-release-artifacts@v1
+
+      - name: Publish versioned GitHub Release
+        if: success() && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Bentley's Fast Food & Useful Stuff ${{ github.ref_name }}
+          body: |
+            Legacy complete installable package. Download BentleysFastFood_Complete.zip and extract the included BentleyPlayz FastFoodUsefulStuff folder into Mods.
+          files: build/BentleysFastFood_Complete.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
